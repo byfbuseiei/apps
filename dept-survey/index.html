@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#24504b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ถามแต่ละฝ่าย">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>ถามข้อมูลไฟล์แต่ละฝ่าย</title>
+<style>
+:root{
+  --cab:#24504b; --cab-deep:#1a3d39; --cab-line:#3b6b65;
+  --ground:#e4ebe9; --paper:#fdfefd; --line:#c3cfcc;
+  --manila:#f3dfa9; --manila-edge:#cfb26a;
+  --ink:#152d2a; --mut:#4d625f; --go:#1c6557; --stamp:#b01e14;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.55 "Sarabun","Leelawadee UI","Noto Sans Thai","Thonburi",sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid #e39a12;outline-offset:2px}
+
+.app{display:grid;grid-template-columns:284px minmax(0,1fr);min-height:100vh}
+
+/* ตู้เอกสาร: หนึ่งลิ้นชักต่อหนึ่งฝ่าย */
+.cab{background:var(--cab);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.cab h1{font-size:21px;line-height:1.35;font-weight:700;padding:0 4px 6px}
+.drawers{display:flex;flex-direction:column;gap:8px}
+.drawer{display:block;width:100%;text-align:left;border:1px solid var(--cab-line);background:var(--cab-deep);border-radius:4px;padding:10px 10px 18px;position:relative;color:#fff}
+.drawer::after{content:"";position:absolute;left:50%;bottom:6px;width:52px;height:5px;margin-left:-26px;border-radius:3px;background:#87a7a2}
+.drawer .card{display:block;background:var(--paper);color:var(--ink);border-radius:2px;padding:4px 10px;font-weight:700;overflow-wrap:anywhere}
+.drawer .st{display:block;font-size:15px;padding:4px 2px 0;color:#d5e4e1}
+.drawer[aria-current=true]{background:#0f2a27;border-color:var(--manila)}
+.drawer[aria-current=true] .card{background:var(--manila)}
+.drawer[aria-current=true]::after{background:var(--manila)}
+.cab .side-btn{border:1px solid #9dbab5;background:transparent;color:#fff;border-radius:6px;min-height:46px;padding:8px 12px;font-weight:700}
+.cab .side-btn[aria-current=true]{background:var(--manila);color:var(--ink);border-color:var(--manila)}
+
+main{padding:28px clamp(16px,3vw,44px) 120px;max-width:1060px;width:100%}
+h2{font-size:27px;line-height:1.35}
+.lead{color:var(--mut);margin-top:4px}
+
+.btn{border:1px solid var(--go);background:var(--paper);color:var(--go);border-radius:6px;min-height:46px;padding:8px 16px;font-weight:700}
+.btn.main{background:var(--go);color:#fff}
+.btn.quiet{border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:8px}
+.btn:disabled{opacity:.5;cursor:default}
+.field{border:1px solid #8ea39f;background:#fff;border-radius:6px;min-height:46px;padding:8px 12px;width:100%}
+.field::placeholder,.addopt::placeholder{color:#647975;opacity:1}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #8ea39f;background:#fff;border-radius:6px;min-height:46px;padding:8px 14px}
+.chip[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff;font-weight:700}
+.chip.secret[aria-pressed=true]{background:var(--stamp);border-color:var(--stamp)}
+.addopt{border:1px dashed #8ea39f;background:transparent;border-radius:6px;min-height:46px;padding:8px 12px;width:142px}
+
+.start{margin-top:24px;display:grid;gap:14px;max-width:640px}
+.row{display:flex;gap:8px}
+.row>.field{flex:1;min-width:0}
+.or{color:var(--mut)}
+
+.who{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 26px}
+.who label{display:block;font-weight:700}
+.who .field{margin-top:4px;font-weight:400}
+.ask{font-weight:700;margin:0 0 12px}
+
+/* แฟ้ม: หนึ่งแฟ้มต่อหนึ่งตำแหน่ง */
+.folder{margin:0 0 24px}
+.tab{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:var(--manila);border:1px solid var(--manila-edge);border-bottom:0;border-radius:10px 10px 0 0;padding:6px 10px;margin-bottom:-1px;position:relative;z-index:1}
+.tab input{border:1px solid transparent;background:transparent;font-weight:700;font-size:19px;min-height:42px;padding:4px 8px;border-radius:4px;width:240px;min-width:0}
+.tab input:hover,.tab input:focus{background:#fffaf0;border-color:var(--manila-edge)}
+.body{background:var(--manila);border:1px solid var(--manila-edge);border-radius:0 10px 10px 10px;padding:14px}
+.meta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+.count{display:flex;align-items:center;gap:6px}
+.count button{width:46px;height:46px;border:1px solid var(--manila-edge);background:#fffaf0;border-radius:6px;font-size:22px;line-height:1}
+.count output{min-width:58px;text-align:center;font-weight:700}
+.meta .field{flex:1;min-width:190px;width:auto;border-color:var(--manila-edge);background:#fffaf0}
+
+.sheet{background:var(--paper);border:1px solid var(--manila-edge);border-radius:4px;margin-bottom:8px}
+.sheet-h{display:flex;align-items:stretch}
+.sheet-t{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;min-height:52px;padding:8px 14px}
+.sheet-t b{flex:1;min-width:0;overflow-wrap:anywhere}
+.tag{font-size:15px;white-space:nowrap;color:var(--stamp);font-weight:700}
+.tag.ok{color:var(--go)}
+.del{border:0;background:transparent;min-width:52px;color:var(--mut);font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:0 12px}
+.qs{border-top:1px solid var(--line);padding:4px 14px 14px}
+.q{display:grid;grid-template-columns:172px minmax(0,1fr);gap:8px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.q h3{font-size:17px;padding-top:9px}
+.q.done h3{color:var(--go)}
+.sub{margin-top:12px;border-left:4px solid var(--stamp);padding-left:12px;display:grid;gap:10px}
+.sub p{font-weight:700;margin-bottom:6px}
+.qs-foot{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px;justify-content:space-between}
+.same{margin-top:12px}
+
+.bar{position:fixed;left:284px;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px clamp(16px,3vw,44px) calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;z-index:5}
+.bar p{flex:1;font-weight:700}
+.bar .ok{color:var(--go)}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.scroll{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;min-width:1340px;width:100%;font-size:16px}
+th,td{border-bottom:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:#d3dedb;white-space:nowrap}
+.miss{color:var(--stamp)}
+
+/* ผังจำลอง: หนึ่งไดรฟ์ต่อหนึ่งบริษัท ข้างในเป็นโฟลเดอร์ซ้อนกัน */
+.drive{margin:0 0 22px;background:var(--paper);border:1px solid var(--cab);border-radius:6px;overflow:hidden}
+.drive h3{background:var(--cab);color:#fff;padding:10px 14px;font-size:19px}
+.drive.none{border-color:var(--stamp)}.drive.none h3{background:var(--stamp)}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree{padding:10px 14px 14px}
+.tree ul{margin-left:11px;padding-left:18px;border-left:2px solid var(--manila-edge)}
+.tree summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:700}
+.tree summary::-webkit-details-marker{display:none}
+.tree summary::after{content:"ย่อ";font-weight:400;font-size:15px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+.tree details:not([open])>summary::after{content:"กางออก"}
+.fo{flex:none;width:24px;height:17px;background:var(--manila);border:1px solid #a98b3d;border-radius:2px;position:relative;display:inline-block}
+.fo::before{content:"";position:absolute;left:-1px;top:-5px;width:11px;height:5px;background:var(--manila);border:1px solid #a98b3d;border-bottom:0;border-radius:2px 2px 0 0}
+.leaf{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 10px;padding:9px 0}
+.leaf .fo{margin-top:7px}
+.leaf b{overflow-wrap:anywhere}
+.leaf p{font-size:16px;color:var(--mut)}
+.leaf p.miss{color:var(--stamp)}
+.lock{display:inline-block;background:var(--stamp);color:#fff;border-radius:3px;padding:0 8px;font-size:15px;font-weight:700;margin-left:6px}
+
+.warn{background:var(--stamp);color:#fff;padding:12px 18px;font-weight:700}
+.warn a{color:#fff}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:#fff;border-radius:6px;padding:8px 10px 8px 16px;display:flex;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px)}
+.toast button{border:1px solid #fff;background:transparent;color:#fff;border-radius:6px;min-height:42px;padding:4px 14px;font-weight:700}
+
+@media (max-width:860px){
+  .app{display:block}
+  .cab{position:static;height:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 12px}
+  .cab h1{padding-bottom:0}
+  .drawers{flex-direction:row;overflow-x:auto;padding:3px}
+  .drawer{flex:0 0 168px}
+  .cab .pair{display:flex;gap:8px}.cab .pair .side-btn{flex:1}
+  main{padding-top:20px}
+  .tools .btn{flex:1 1 100%}.tools .btn.quiet{flex:0 1 auto}
+  .who{grid-template-columns:1fr}
+  .q{grid-template-columns:1fr}.q h3{padding-top:0}
+  .bar{left:0}
+  .tab input{width:min(240px,58vw)}
+}
+@media (min-width:861px){.cab .pair{display:grid;gap:8px}}
+@media print{.cab,.bar,.tools,.toast{display:none!important}.app{display:block}main{max-width:none;padding:0}table{min-width:0;font-size:11px}}
+</style>
+</head>
+<body>
+<div id="line" class="warn" hidden>กำลังเปิดในแอป LINE คำตอบที่จดอาจหาย <a href="?openExternalBrowser=1">กดตรงนี้เพื่อเปิดในเบราว์เซอร์ของมือถือ</a></div>
+<div id="warn" class="warn" role="alert" hidden></div>
+<div class="app">
+  <aside class="cab" id="cab"></aside>
+  <main id="main"></main>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden>
+
+<script>
+'use strict';
+const KEY = 'dept-drive-survey-2569';
+
+/* ปุ่มลัดชื่อฝ่าย: ตำแหน่ง จำนวนคน และชื่อ มาจากผังห้องบัญชี/การเงิน */
+const PRESETS = [
+  {name:'บัญชี AR', informant:'', positions:[['หัวหน้า AR',1,''],['AR',4,'']]},
+  {name:'บัญชี FN', informant:'', positions:[['หัวหน้า FN',1,''],['FN',3,'']]},
+  {name:'บัญชี AP', informant:'', positions:[['หัวหน้า AP',1,''],['AP',4,'']]},
+  {name:'บัญชี ACC', informant:'', positions:[['ACC-AEC',1,'']]}
+];
+const NONE = 'ไม่ใช้ร่วม';
+const OPTS = {
+  files:['Excel','Word','PDF','รูป','วิดีโอ','กระดาษ'],
+  stores:['ในเครื่อง','Google Drive','แฟลชไดรฟ์','LINE','เซิร์ฟเวอร์'],
+  shared:[NONE],
+  view:['หัวหน้าฝ่าย','คนในตำแหน่งนี้','ทุกคนในฝ่าย','ผู้บริหาร'],
+  edit:['หัวหน้าฝ่าย','คนในตำแหน่งนี้','ทุกคนในฝ่าย','ผู้บริหาร'],
+  company:['AEC','V&M','VMPF','LTN','Law For Dent'],
+  years:['1 ปี','3 ปี','5 ปี','7 ปี','10 ปี','ตลอดไป','ไม่แน่ใจ']
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const norm = s => s.trim().replace(/\s+/g, ' ').toLowerCase();
+const split = s => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+
+const newTask = name => ({id:uid(), name, files:[], stores:[], shared:[], secret:'', view:[], edit:[], years:'', company:[], note:''});
+const newPos = (name, count = 1, people = '') => ({id:uid(), name, count, people, tasks:[]});
+
+let state = load();
+let view = state.depts.length ? state.depts[0].id : 'new';   // 'new' | 'tree' | 'sum' | id ของฝ่าย
+let open = '';                                               // งานที่กางอยู่
+let drafts = loadDrafts();                                             // ข้อความที่พิมพ์ค้างในช่องเพิ่ม
+let toastTimer = 0, undoState = null;
+
+function clean(d){
+  const arr = v => Array.isArray(v) ? v.map(String) : [];
+  const str = v => v == null ? '' : String(v), okId = v => /^[\w-]{1,40}$/.test(str(v)) ? str(v) : uid();
+  return {id:okId(d.id), name:str(d.name), informant:str(d.informant), at:Number(d.at) || Date.now(), created:Number(d.created) || Date.now(),
+    positions:(Array.isArray(d.positions) ? d.positions : []).map(p => ({id:okId(p.id), name:str(p.name), count:Math.max(1, Number(p.count) || 1), people:str(p.people),
+      tasks:(Array.isArray(p.tasks) ? p.tasks : []).map(t => ({id:okId(t.id), name:str(t.name), files:arr(t.files), stores:arr(t.stores), shared:arr(t.shared),
+        secret:['yes','no'].includes(t.secret) ? t.secret : '', view:arr(t.view), edit:arr(t.edit), years:str(t.years), company:arr(t.company), note:str(t.note)}))}))};
+}
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if(s && Array.isArray(s.depts)) return {depts:s.depts.map(clean)};
+  }catch(e){}
+  return {depts:[]};
+}
+function loadDrafts(){ try{ const d = JSON.parse(localStorage.getItem(KEY + ':drafts')); return d && typeof d === 'object' ? d : {}; }catch(e){ return {}; } }
+function saveDrafts(){ try{ localStorage.setItem(KEY + ':drafts', JSON.stringify(drafts)); }catch(e){} }
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); $('warn').hidden = true; }
+  catch(e){ $('warn').textContent = 'บันทึกลงเครื่องไม่ได้ ไปที่ “สรุปทุกฝ่าย” แล้วกด “สำรองข้อมูล” ก่อนปิดหน้านี้'; $('warn').hidden = false; }
+}
+const touch = d => { d.at = Date.now(); save(); };
+const curDept = () => state.depts.find(d => d.id === view);
+const findPos = id => { for(const d of state.depts) for(const p of d.positions) if(p.id === id) return {d, p}; };
+const findTask = id => { for(const d of state.depts) for(const p of d.positions) for(const t of p.tasks) if(t.id === id) return {d, p, t}; };
+
+/* ---------- ข้อที่ยังไม่ได้ถาม ---------- */
+const FIELDS = ['files','stores','shared','secret','years','company'];
+function answered(t, f){
+  if(f === 'secret') return t.secret === 'no' || (t.secret === 'yes' && t.view.length > 0 && t.edit.length > 0);
+  return t[f].length > 0;
+}
+const taskMissing = t => FIELDS.filter(f => !answered(t, f));
+function missing(d){
+  const out = [];
+  if(!d.name.trim()) out.push({k:'dept'});
+  if(!d.informant.trim()) out.push({k:'informant'});
+  if(!d.positions.length) out.push({k:'pos'});
+  for(const p of d.positions){
+    if(!p.tasks.length) out.push({k:'task', p:p.id});
+    for(const t of p.tasks) for(const f of taskMissing(t)) out.push({k:'q', t:t.id, f});
+  }
+  return out;
+}
+
+/* ---------- วาดหน้าจอ ---------- */
+function render(focus){
+  const keep = focus || document.activeElement?.dataset?.fk;
+  const y = scrollY, sx = document.querySelector('.drawers')?.scrollLeft || 0;
+  $('cab').innerHTML = cabHtml();
+  $('main').innerHTML = view === 'new' ? startHtml() : view === 'sum' ? sumHtml() : view === 'tree' ? treeHtml() : deptHtml(curDept());
+  document.querySelector('.drawers').scrollLeft = sx;
+  scrollTo(0, y);
+  if(keep){
+    const el = document.querySelector(`[data-fk="${CSS.escape(keep)}"]`);
+    if(el){ el.focus({preventScroll:!focus}); if(focus) el.scrollIntoView({block:'center'}); }
+  }
+}
+function statusOf(d){ const n = missing(d).length; return n ? `เหลือ ${n} ข้อ` : 'ครบแล้ว'; }
+function cabHtml(){
+  return `<h1>ถามข้อมูลไฟล์แต่ละฝ่าย</h1>
+  <nav class="drawers" aria-label="รายชื่อฝ่าย">${state.depts.map(d =>
+    `<button class="drawer" data-a="go" data-v="${esc(d.id)}" data-fk="go:${esc(d.id)}" aria-current="${view === d.id}"><span class="card">${esc(d.name) || 'ยังไม่ใส่ชื่อฝ่าย'}</span><span class="st">${statusOf(d)}</span></button>`).join('')}</nav>
+  <div class="pair"><button class="side-btn" data-a="go" data-v="new" data-fk="go:new" aria-current="${view === 'new'}">เพิ่มฝ่าย</button>
+  <button class="side-btn" data-a="go" data-v="tree" data-fk="go:tree" aria-current="${view === 'tree'}">ผังจำลอง</button>
+  <button class="side-btn" data-a="go" data-v="sum" data-fk="go:sum" aria-current="${view === 'sum'}">สรุปทุกฝ่าย</button></div>`;
+}
+function startHtml(){
+  const has = n => state.depts.some(d => norm(d.name) === norm(n));
+  return `<h2>จะถามฝ่ายไหน</h2>
+  <div class="start">
+    <div class="chips">${PRESETS.map((p, i) => `<button class="chip" data-a="preset" data-v="${i}" data-fk="preset:${i}">${esc(p.name)}${has(p.name) ? ' (ถามต่อ)' : ''}</button>`).join('')}</div>
+    <p class="or">หรือพิมพ์ชื่อฝ่ายเอง</p>
+    <div class="row"><input class="field" data-d="dept" data-fk="dept" value="${esc(drafts.dept)}" placeholder="เช่น จัดซื้อ" aria-label="ชื่อฝ่าย" autocomplete="off"><button class="btn main" data-a="add" data-v="dept">เริ่มถาม</button></div>
+  </div>`;
+}
+function deptHtml(d){
+  const miss = missing(d);
+  return `<div class="who">
+      <label>ฝ่าย<input class="field" data-b="name" data-fk="f:dept" value="${esc(d.name)}" autocomplete="off"></label>
+      <label>ผู้ให้ข้อมูล<input class="field" data-b="informant" data-fk="f:informant" value="${esc(d.informant)}" placeholder="ชื่อหัวหน้าฝ่าย" autocomplete="off"></label>
+    </div>
+    <p class="ask">1. ในฝ่ายมีตำแหน่งอะไรบ้าง กี่คน &nbsp;2. แต่ละตำแหน่งทำงานอะไรบ้าง</p>
+    ${d.positions.map(p => posHtml(d, p)).join('')}
+    <div class="row"><input class="field" data-d="pos" data-fk="pos" value="${esc(drafts.pos)}" placeholder="พิมพ์ตำแหน่ง แล้วกด Enter (หลายตำแหน่งคั่นด้วย ,)" aria-label="เพิ่มตำแหน่ง" autocomplete="off"><button class="btn" data-a="add" data-v="pos">เพิ่มตำแหน่ง</button></div>
+    <div class="tools"><button class="btn quiet" data-a="line" data-fk="line">คัดลอกสรุปฝ่ายนี้ไปวางใน LINE</button><button class="btn quiet" data-a="delDept">ลบฝ่ายนี้</button></div>
+    <div class="bar" id="bar">${barHtml(miss)}</div>`;
+}
+function barHtml(miss){
+  return miss.length ? `<p>เหลืออีก ${miss.length} ข้อ</p><button class="btn main" data-a="next" data-fk="next">ถามข้อต่อไป</button>`
+    : `<p class="ok">ฝ่ายนี้ครบแล้ว</p><button class="btn" data-a="go" data-v="tree" data-fk="totree">ดูผัง</button><button class="btn main" data-a="go" data-v="new" data-fk="next">ถามฝ่ายต่อไป</button>`;
+}
+function posHtml(d, p){
+  return `<section class="folder">
+    <div class="tab"><input data-b="pname" data-id="${p.id}" data-fk="pname:${p.id}" value="${esc(p.name)}" aria-label="ชื่อตำแหน่ง" autocomplete="off"><button class="del" data-a="delPos" data-id="${p.id}" aria-label="ลบตำแหน่ง ${esc(p.name)}">ลบ</button></div>
+    <div class="body">
+      <div class="meta">
+        <div class="count"><button data-a="cnt" data-id="${p.id}" data-v="-1" data-fk="c-:${p.id}" aria-label="ลดจำนวนคน">−</button><output>${p.count} คน</output><button data-a="cnt" data-id="${p.id}" data-v="1" data-fk="c+:${p.id}" aria-label="เพิ่มจำนวนคน">+</button></div>
+        <input class="field" data-b="people" data-id="${p.id}" data-fk="people:${p.id}" value="${esc(p.people)}" placeholder="ชื่อคน (ไม่ใส่ก็ได้)" aria-label="ชื่อคนในตำแหน่ง" autocomplete="off">
+      </div>
+      ${p.tasks.map(t => taskHtml(d, p, t)).join('')}
+      <div class="row"><input class="field" data-d="task:${p.id}" data-fk="task:${p.id}" value="${esc(drafts['task:' + p.id])}" placeholder="พิมพ์งาน แล้วกด Enter (หลายงานคั่นด้วย ,)" aria-label="เพิ่มงานของ ${esc(p.name)}" autocomplete="off"><button class="btn" data-a="add" data-v="task:${p.id}">เพิ่มงาน</button></div>
+    </div></section>`;
+}
+function taskHtml(d, p, t){
+  const m = taskMissing(t).length, on = open === t.id;
+  let h = `<div class="sheet"><div class="sheet-h"><button class="sheet-t" data-a="open" data-id="${t.id}" data-fk="open:${t.id}" aria-expanded="${on}"><b>${esc(t.name)}</b><span class="tag ${m ? '' : 'ok'}">${m ? `เหลือ ${m} ข้อ` : 'ครบแล้ว'}</span></button>
+    <button class="del" data-a="delTask" data-id="${t.id}" aria-label="ลบงาน ${esc(t.name)}">ลบ</button></div>`;
+  if(on){
+    const prev = prevAnswered(d, t), q = (f, title, body) => `<div class="q ${answered(t, f) ? 'done' : ''}" id="q-${f}"><h3>${title}</h3><div>${body}</div></div>`;
+    h += `<div class="qs">
+      ${prev && m === FIELDS.length ? `<button class="btn same" data-a="same" data-id="${t.id}" data-fk="same">ตอบเหมือนงาน “${esc(prev.name)}”</button>` : ''}
+      ${q('files', '3. มีไฟล์อะไร', chips(t, 'files'))}
+      ${q('stores', '4. ตอนนี้เก็บที่ไหน', chips(t, 'stores'))}
+      ${q('shared', '5. ใช้ร่วมกับฝ่ายไหน', chips(t, 'shared'))}
+      ${q('secret', '6. เป็นความลับไหม', `<div class="chips">${chip(t, 'secret', 'no', 'ไม่ลับ')}${chip(t, 'secret', 'yes', 'ลับ', 'secret')}</div>
+        ${t.secret === 'yes' ? `<div class="sub"><div><p>ใครดูได้</p>${chips(t, 'view')}</div><div><p>ใครแก้ได้</p>${chips(t, 'edit')}</div></div>` : ''}`)}
+      ${q('years', '7. เก็บย้อนหลังกี่ปี', chips(t, 'years'))}
+      ${q('company', '8. งานนี้ของบริษัทไหน', chips(t, 'company'))}
+      <div class="qs-foot"><input class="field" style="flex:1;min-width:200px" data-b="note" data-id="${t.id}" data-fk="note:${t.id}" value="${esc(t.note)}" placeholder="หมายเหตุ (ไม่ใส่ก็ได้)" aria-label="หมายเหตุ" autocomplete="off"></div>
+    </div>`;
+  }
+  return h + '</div>';
+}
+function options(t, f){
+  const set = new Set(OPTS[f]);
+  if(f === 'shared'){ const own = findTask(t.id).d.id; PRESETS.forEach(p => set.add(p.name)); state.depts.forEach(d => { if(d.id !== own && d.name.trim()) set.add(d.name.trim()); }); }
+  for(const d of state.depts) for(const p of d.positions) for(const x of p.tasks){
+    const vals = f === 'years' ? (x.years ? [x.years] : []) : (f === 'view' || f === 'edit') ? [...x.view, ...x.edit] : x[f];
+    vals.forEach(v => set.add(v));
+  }
+  if(f === 'shared'){ const own = findTask(t.id).d.name.trim(); if(own && !t.shared.includes(own)) set.delete(own); }
+  return [...set];
+}
+const isOn = (t, f, v) => Array.isArray(t[f]) ? t[f].includes(v) : t[f] === v;
+const chip = (t, f, v, label = v, cls = '') => `<button class="chip ${cls}" data-a="pick" data-id="${t.id}" data-f="${f}" data-v="${esc(v)}" data-fk="${f}:${esc(v)}" aria-pressed="${isOn(t, f, v)}">${esc(label)}</button>`;
+function chips(t, f){
+  const k = `opt:${t.id}:${f}`, ph = f === 'years' ? 'กี่ปี พิมพ์เลข' : f === 'shared' ? 'พิมพ์ชื่อฝ่าย' : 'พิมพ์เพิ่ม';
+  return `<div class="chips">${options(t, f).map(v => chip(t, f, v)).join('')}<input class="addopt" data-d="${k}" data-fk="${k}" value="${esc(drafts[k])}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"></div>`;
+}
+function prevAnswered(d, t){
+  let last = null;
+  for(const p of d.positions) for(const x of p.tasks){ if(x.id === t.id) return last; if(!taskMissing(x).length) last = x; }
+  return last;
+}
+
+/* ---------- ผังจำลอง: บริษัท > ฝ่าย > ตำแหน่ง > งาน ---------- */
+const ASKED = {files:'ไฟล์', stores:'ที่เก็บตอนนี้', shared:'ฝ่ายที่ใช้ร่วม', secret:'ความลับ', years:'เก็บกี่ปี'};
+function treeData(){
+  const g = new Map([...OPTS.company, ''].map(c => [c, new Map()]));
+  const put = (c, d, p, t) => {
+    if(!g.has(c)) g.set(c, new Map());
+    const ds = g.get(c); if(!ds.has(d.id)) ds.set(d.id, {d, ps:new Map()});
+    const ps = ds.get(d.id).ps; if(p && !ps.has(p.id)) ps.set(p.id, {p, ts:[]});
+    if(t) ps.get(p.id).ts.push(t);
+  };
+  for(const d of state.depts){
+    if(!d.positions.length) put('', d);
+    for(const p of d.positions){ if(!p.tasks.length) put('', d, p); for(const t of p.tasks) (t.company.length ? t.company : ['']).forEach(c => put(c, d, p, t)); }
+  }
+  const none = g.get(''); g.delete('');
+  return [...[...g].filter(x => x[1].size), ...(none.size ? [['', none]] : [])].map(([c, ds]) => ({c, ds:[...ds.values()].map(x => ({d:x.d, ps:[...x.ps.values()]}))}));
+}
+function leafInfo(t){
+  const a = [], real = t.shared.filter(x => x !== NONE);
+  if(t.files.length) a.push('ไฟล์: ' + t.files.join(', '));
+  if(real.length) a.push('ใช้ร่วมกับ: ' + real.join(', '));
+  if(t.secret === 'yes' && t.view.length) a.push('ดูได้: ' + t.view.join(', '));
+  if(t.secret === 'yes' && t.edit.length) a.push('แก้ได้: ' + t.edit.join(', '));
+  if(t.years) a.push('เก็บย้อนหลัง: ' + t.years);
+  const m = taskMissing(t).filter(f => ASKED[f]).map(f => f === 'secret' && t.secret === 'yes' ? 'ใครดูและแก้ได้' : ASKED[f]);
+  return {a, m};
+}
+const NOCO = 'ยังไม่ได้ถามว่าเป็นของบริษัทไหน';
+function treeHtml(){
+  const g = treeData();
+  if(!g.length) return '<h2>ผังจำลอง</h2><p class="lead">ผังจะขึ้นเองเมื่อเริ่มกรอกข้อมูล กด “เพิ่มฝ่าย” เพื่อเริ่มถาม</p>';
+  const fold = (name, inner) => `<li><details open><summary><i class="fo"></i>${name}</summary><ul>${inner}</ul></details></li>`, miss = x => `<li class="leaf"><i></i><p class="miss">${x}</p></li>`;
+  return `<h2>ผังจำลอง</h2><p class="lead">สร้างจากคำตอบที่กรอก ไล่เป็นบริษัท ฝ่าย ตำแหน่ง งาน</p>
+  <div class="tools"><button class="btn" data-a="copyTree" data-fk="copyTree">คัดลอกผังเป็นข้อความ</button></div>
+  ${g.map(({c, ds}) => `<section class="drive ${c ? '' : 'none'}"><h3>${c ? 'ไดรฟ์ ' + esc(c) : NOCO}</h3><ul class="tree">${ds.map(({d, ps}) =>
+    fold(esc(d.name) || 'ยังไม่ใส่ชื่อฝ่าย', ps.length ? ps.map(({p, ts}) => fold(`${esc(p.name)} (${p.count} คน)`, ts.length ? ts.map(t => {
+      const {a, m} = leafInfo(t);
+      return `<li class="leaf"><i class="fo"></i><div><b>${esc(t.name)}</b>${t.secret === 'yes' ? '<span class="lock">ลับ</span>' : ''}${a.map(x => `<p>${esc(x)}</p>`).join('')}${m.length ? `<p class="miss">ยังไม่ได้ถาม: ${m.join(', ')}</p>` : ''}</div></li>`;
+    }).join('') : miss('ยังไม่ได้ถามงาน'))).join('') : miss('ยังไม่ได้ถามตำแหน่ง'))).join('')}</ul></section>`).join('')}`;
+}
+function treeText(){
+  const L = [];
+  for(const {c, ds} of treeData()){
+    if(L.length) L.push('');
+    L.push(c ? `ไดรฟ์ ${c}` : NOCO);
+    ds.forEach(({d, ps}, i) => {
+      const e1 = i === ds.length - 1, i1 = e1 ? '    ' : '│   ';
+      L.push(`${e1 ? '└── ' : '├── '}${d.name || 'ยังไม่ใส่ชื่อฝ่าย'}`);
+      if(!ps.length) L.push(`${i1}└── (ยังไม่ได้ถามตำแหน่ง)`);
+      ps.forEach(({p, ts}, k) => {
+        const e2 = k === ps.length - 1, i2 = i1 + (e2 ? '    ' : '│   ');
+        L.push(`${i1}${e2 ? '└── ' : '├── '}${p.name}`);
+        if(!ts.length) L.push(`${i2}└── (ยังไม่ได้ถามงาน)`);
+        ts.forEach((t, n) => { const {m} = leafInfo(t); L.push(`${i2}${n === ts.length - 1 ? '└── ' : '├── '}${t.name}${t.secret === 'yes' ? ' [ลับ]' : ''}${m.length ? ` (ยังไม่ได้ถาม: ${m.join(', ')})` : ''}`); });
+      });
+    });
+  }
+  return L.join('\n');
+}
+
+/* ---------- สรุปและส่งออก ---------- */
+const HEAD = ['ฝ่าย','ผู้ให้ข้อมูล','ตำแหน่ง','จำนวนคน','ชื่อคน','งาน','บริษัท','ไฟล์','เก็บไว้ที่','ใช้ร่วมกับฝ่าย','ความลับ','ใครดูได้','ใครแก้ได้','เก็บย้อนหลัง','หมายเหตุ'];
+function rows(){
+  const out = [], j = a => a.join(', ');
+  for(const d of state.depts){
+    const a = [d.name, d.informant];
+    if(!d.positions.length) out.push([...a, ...Array(HEAD.length - a.length).fill('')]);
+    for(const p of d.positions){
+      const b = [...a, p.name, String(p.count), p.people];
+      if(!p.tasks.length) out.push([...b, ...Array(HEAD.length - b.length).fill('')]);
+      for(const t of p.tasks) out.push([...b, t.name, j(t.company), j(t.files), j(t.stores), j(t.shared), t.secret === 'yes' ? 'ลับ' : t.secret === 'no' ? 'ไม่ลับ' : '',
+        t.secret === 'yes' ? j(t.view) : '', t.secret === 'yes' ? j(t.edit) : '', t.years, t.note]);
+    }
+  }
+  return out;
+}
+function sumHtml(){
+  const r = rows(), off = r.length ? '' : 'disabled', left = state.depts.filter(d => missing(d).length).length;
+  return `<h2>สรุปทุกฝ่าย</h2>
+  <p class="lead">${state.depts.length ? `${state.depts.length} ฝ่าย ${left ? `ยังถามไม่ครบ ${left} ฝ่าย` : 'ถามครบทุกฝ่ายแล้ว'}` : 'ยังไม่มีข้อมูล กด “เพิ่มฝ่าย” เพื่อเริ่มถาม'}</p>
+  <div class="tools">
+    ${PHONE ? `<button class="btn main" data-a="csv" ${off}>ส่งตารางเข้าคอม</button>
+    <button class="btn" data-a="sheet" data-fk="sheet" ${off}>คัดลอกไปวางใน Google Sheets</button>` : `<button class="btn main" data-a="sheet" data-fk="sheet" ${off}>คัดลอกไปวางใน Google Sheets</button>
+    <button class="btn" data-a="csv" ${off}>บันทึกไฟล์เปิดใน Excel</button>`}
+    <button class="btn" data-a="backup" ${off}>สำรองข้อมูล</button>
+    <button class="btn" data-a="restore">นำข้อมูลสำรองเข้า</button>
+  </div>
+  ${r.length ? `<div class="scroll" tabindex="0" aria-label="ตารางสรุป"><table><thead><tr>${HEAD.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${r.map(x =>
+    `<tr>${x.map((c, i) => { const need = !c && ([0,1,2,5,6,7,8,9,10,13].includes(i) || ((i === 11 || i === 12) && x[10] === 'ลับ')); return `<td>${need ? '<span class="miss">ยังไม่ได้ถาม</span>' : esc(c)}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+const safe = c => /^[=+\-@]/.test(c) ? "'" + c : c;
+function lineText(d){
+  const L = [`ฝ่าย: ${d.name}`, `ผู้ให้ข้อมูล: ${d.informant || '-'}`], v = a => a.length ? a.join(', ') : 'ยังไม่ได้ถาม';
+  for(const p of d.positions){
+    L.push('', `ตำแหน่ง ${p.name} ${p.count} คน`);
+    if(!p.tasks.length) L.push('- ยังไม่ได้ถามงาน');
+    for(const t of p.tasks){
+      L.push(`- ${t.name}`, `  บริษัท: ${v(t.company)}`, `  ไฟล์: ${v(t.files)}`, `  เก็บที่: ${v(t.stores)}`, `  ใช้ร่วมกับ: ${v(t.shared)}`,
+        t.secret === 'yes' ? `  ความลับ: ลับ (ดูได้: ${v(t.view)} / แก้ได้: ${v(t.edit)})` : `  ความลับ: ${t.secret === 'no' ? 'ไม่ลับ' : 'ยังไม่ได้ถาม'}`, `  เก็บย้อนหลัง: ${t.years || 'ยังไม่ได้ถาม'}`);
+      if(t.note.trim()) L.push(`  หมายเหตุ: ${t.note}`);
+    }
+  }
+  return L.join('\n');
+}
+async function copy(text, msg){
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }
+  catch(e){
+    const a = document.createElement('textarea'); a.value = text; a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.append(a); a.select(); try{ ok = document.execCommand('copy'); }catch(e2){} a.remove();
+  }
+  toast(ok ? msg : `คัดลอกไม่ได้ ให้ใช้ “${PHONE ? 'ส่งตารางเข้าคอม' : 'บันทึกไฟล์เปิดใน Excel'}” แทน`);
+}
+function download(name, text, type){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+/* มือถือ: เปิดหน้าต่างแชร์ของเครื่อง (LINE, Drive, อีเมล) แทนการดาวน์โหลด */
+const PHONE = (() => { try{ return matchMedia('(pointer:coarse)').matches && !!navigator.canShare && navigator.canShare({files:[new File(['x'], 'x.csv', {type:'text/csv'})]}); }catch(e){ return false; } })();
+async function send(name, text, type){
+  if(!PHONE) return download(name, text, type);
+  try{ await navigator.share({files:[new File([text], name, {type})]}); toast('ส่งไฟล์แล้ว'); }
+  catch(e){ if(e.name !== 'AbortError') download(name, text, type); }
+}
+const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear() + 543}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`; };
+
+function toast(msg, undo){
+  clearTimeout(toastTimer); undoState = undo || null;
+  $('toast').innerHTML = `<span>${esc(msg)}</span>${undo ? '<button data-a="undo">เลิกทำ</button>' : ''}`;
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; undoState = null; }, undo ? 9000 : 3500);
+}
+
+/* ---------- เพิ่มข้อมูล ---------- */
+function openDept(name, preset){
+  const old = state.depts.find(d => norm(d.name) === norm(name));
+  if(old){ view = old.id; }
+  else{
+    const d = {id:uid(), name:name.trim(), informant:preset?.informant || '', created:Date.now(), at:Date.now(), positions:(preset?.positions || []).map(a => newPos(...a))};
+    state.depts.push(d); view = d.id; save();
+  }
+  open = ''; scrollTo(0, 0);
+}
+/* รับข้อความที่พิมพ์ในช่องเพิ่ม คืนค่า true ถ้ามีการเพิ่มจริง */
+function commit(k){
+  const v = (drafts[k] || '').trim(); delete drafts[k];
+  if(!v) return false;
+  if(k === 'dept'){ openDept(v, PRESETS.find(p => norm(p.name) === norm(v))); return true; }
+  if(k === 'pos'){ const d = curDept(); if(!d) return false; split(v).forEach(n => d.positions.push(newPos(n))); touch(d); return true; }
+  if(k.startsWith('task:')){ const r = findPos(k.slice(5)); if(!r) return false; split(v).forEach(n => r.p.tasks.push(newTask(n))); touch(r.d); return true; }
+  const [, id, f] = k.split(':'), r = findTask(id); if(!r) return false;
+  if(f === 'years') r.t.years = /^\d+$/.test(v) ? `${v} ปี` : v;
+  else split(v).forEach(x => { const same = options(r.t, f).find(o => norm(o) === norm(x)) || x; if(!r.t[f].includes(same)) pick(r.t, f, same); });
+  touch(r.d); return true;
+}
+function commitAll(){ Object.keys(drafts).filter(k => k !== 'dept').forEach(commit); }
+function pick(t, f, v){
+  if(!Array.isArray(t[f])){ t[f] = t[f] === v ? '' : v; return; }
+  if(t[f].includes(v)) t[f] = t[f].filter(x => x !== v);
+  else if(f === 'shared') t.shared = v === NONE ? [NONE] : [...t.shared.filter(x => x !== NONE), v];
+  else t[f].push(v);
+}
+function goNext(){
+  const d = curDept(), m = d && missing(d)[0];
+  if(!m){ render(); return; }
+  if(m.k === 'q'){
+    open = m.t; render();
+    const q = $('q-' + m.f); q.scrollIntoView({block:'center'}); (q.querySelector('.chip') || q).focus({preventScroll:true});
+  } else render(m.k === 'dept' ? 'f:dept' : m.k === 'informant' ? 'f:informant' : m.k === 'pos' ? 'pos' : 'task:' + m.p);
+}
+
+/* ---------- การกดและพิมพ์ ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if(!b || b.disabled) return;
+  const {a, v, id, f} = b.dataset, snap = () => JSON.stringify({state, view, open});
+  if(a === 'undo'){ if(undoState){ const u = JSON.parse(undoState); state = u.state; view = u.view; open = u.open; save(); } $('toast').hidden = true; undoState = null; return render(); }
+  if(a === 'add'){ const had = commit(v); return render(v === 'dept' ? (had ? (curDept()?.informant ? undefined : 'f:informant') : 'dept') : v); }
+  commitAll();
+  if(a === 'go'){ view = v; open = ''; render(); scrollTo(0, 0); return; }
+  if(a === 'preset'){ openDept(PRESETS[v].name, PRESETS[v]); render(); scrollTo(0, 0); return; }
+  if(a === 'open'){ open = open === id ? '' : id; return render(); }
+  if(a === 'next') return goNext();
+  if(a === 'cnt'){ const r = findPos(id); r.p.count = Math.max(1, r.p.count + Number(v)); touch(r.d); return render(); }
+  if(a === 'pick'){ const r = findTask(id); pick(r.t, f, v); touch(r.d); return render(); }
+  if(a === 'same'){ const r = findTask(id), s = prevAnswered(r.d, r.t); if(s){ for(const k of ['files','stores','shared','view','edit','company']) r.t[k] = [...s[k]]; r.t.secret = s.secret; r.t.years = s.years; touch(r.d); } return render('open:' + id); }
+  if(a === 'delTask'){ const s = snap(), r = findTask(id); r.p.tasks = r.p.tasks.filter(t => t.id !== id); touch(r.d); render(); return toast(`ลบงาน “${r.t.name}” แล้ว`, s); }
+  if(a === 'delPos'){ const s = snap(), r = findPos(id); r.d.positions = r.d.positions.filter(p => p.id !== id); touch(r.d); render(); return toast(`ลบตำแหน่ง “${r.p.name}” แล้ว`, s); }
+  if(a === 'delDept'){ const s = snap(), d = curDept(); state.depts = state.depts.filter(x => x !== d); save(); view = state.depts[0]?.id || 'new'; open = ''; render(); return toast(`ลบฝ่าย “${d.name}” แล้ว`, s); }
+  if(a === 'line'){ render(); return copy(lineText(curDept()), 'คัดลอกแล้ว ไปวางใน LINE ได้เลย'); }
+  if(a === 'copyTree') return copy(treeText(), 'คัดลอกผังแล้ว ไปวางใน LINE หรือเอกสารได้เลย');
+  if(a === 'sheet') return copy([HEAD, ...rows()].map(r => r.map(c => safe(c.replace(/[\t\r\n]+/g, ' '))).join('\t')).join('\n'), 'คัดลอกแล้ว ไปวางใน Google Sheets ได้เลย');
+  if(a === 'csv') return send(`ข้อมูลแต่ละฝ่าย_${stamp()}.csv`, '\ufeff' + [HEAD, ...rows()].map(r => r.map(c => `"${safe(c).replace(/"/g, '""')}"`).join(',')).join('\r\n'), 'text/csv');
+  if(a === 'backup') return send(`สำรองข้อมูลแต่ละฝ่าย_${stamp()}.txt`, JSON.stringify(state, null, 1), 'text/plain');
+  if(a === 'restore') $('file').click();
+});
+document.addEventListener('input', e => {
+  const x = e.target;
+  if(x.dataset.d){ drafts[x.dataset.d] = x.value; return; }
+  const b = x.dataset.b; if(!b) return;
+  let d;
+  if(b === 'name' || b === 'informant'){ d = curDept(); d[b] = x.value; }
+  else if(b === 'note'){ const r = findTask(x.dataset.id); r.t.note = x.value; d = r.d; }
+  else{ const r = findPos(x.dataset.id); r.p[b === 'pname' ? 'name' : 'people'] = x.value; d = r.d; }
+  touch(d); $('cab').innerHTML = cabHtml(); if($('bar')) $('bar').innerHTML = barHtml(missing(d));
+});
+document.addEventListener('keydown', e => {
+  const k = e.target.dataset?.d;
+  if(e.key !== 'Enter' || e.isComposing || !k) return;
+  e.preventDefault();
+  const had = commit(k);
+  render(k === 'dept' && had ? (curDept()?.informant ? 'pos' : 'f:informant') : k);
+});
+$('file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if(!file) return;
+  try{
+    const inc = JSON.parse(await file.text()); if(!Array.isArray(inc.depts)) throw 0;
+    const s = JSON.stringify({state, view, open}); let n = 0;
+    for(const d of inc.depts.map(clean)){
+      const i = state.depts.findIndex(x => x.id === d.id);
+      if(i < 0){ state.depts.push(d); n++; } else if(d.at > state.depts[i].at){ state.depts[i] = d; n++; }
+    }
+    save(); render(); toast(n ? `นำเข้าแล้ว ${n} ฝ่าย` : 'ข้อมูลในเครื่องใหม่กว่าหรือเท่ากันอยู่แล้ว', n ? s : null);
+  }catch(err){ toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของหน้านี้ เลือกไฟล์ที่ขึ้นต้นว่า “สำรองข้อมูลแต่ละฝ่าย”'); }
+});
+/* เปิดไว้สองแท็บ: ใช้ข้อมูลล่าสุดเสมอ */
+addEventListener('storage', e => { if(e.key !== KEY) return; state = load(); if(!['new','tree','sum'].includes(view) && !curDept()) view = 'new'; render(); });
+addEventListener('pagehide', saveDrafts);
+document.addEventListener('visibilitychange', () => { if(document.hidden) saveDrafts(); });
+$('line').hidden = !/\bLine\//.test(navigator.userAgent);
+if(location.protocol === 'https:'){
+  navigator.storage?.persist?.().catch(() => {});
+  navigator.serviceWorker?.register('sw.js').catch(() => {});
+}
+
+render();
+</script>
+</body>
+</html>
