@@ -145,6 +145,12 @@ th{background:#d3dedb;white-space:nowrap}
 .leaf{display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 10px;padding:9px 0}
 .leaf .fo{margin-top:7px}
 .leaf b{overflow-wrap:anywhere}
+.sheet-t small{font-weight:400;font-size:16px;color:var(--mut)}
+.th{display:block}
+.leaf small.th,.tree summary small.th{color:var(--ink)}
+.rules{border-top:1px solid var(--line);padding:12px 14px}
+.rules b{display:block;margin-top:4px}
+.rules p{font-size:16px;color:var(--mut)}
 .leaf p{font-size:16px;color:var(--mut)}
 .leaf p.miss{color:var(--stamp)}
 .lock{display:inline-block;background:var(--stamp);color:#fff;border-radius:3px;padding:0 8px;font-size:15px;font-weight:700;margin-left:6px}
@@ -289,16 +295,20 @@ const PRESETS = [
     tasks:['ใบเสนอราคา','ข้อมูลลูกค้า','รายงานยอดขาย','แผนเข้าพบลูกค้า','สัญญาขาย']},
   {name:'IT', code:'IT', full:'Information Technology', about:'ดูแลคอมพิวเตอร์ เครือข่าย ระบบ และการสำรองข้อมูล',
     informant:'', positions:[['หัวหน้า IT',1,''],['IT Support',1,''],['Programmer',1,'']], roles:[],
-    /* ตามแผนผัง Folder ฝ่าย IT (Canva) เหมือนกันทั้ง 5 บริษัท (allCo) ยกเว้นของหัวหน้าที่เป็นร่าง */
+    /* ตามภาพ "โครงสร้างโฟลเดอร์ฝ่าย IT" ที่เจ้าของงานเลือก 25 ธ.ค. 2569: แยกตามงาน ไม่มีโฟลเดอร์รายคน (folders) ชื่ออังกฤษมีเลข คำไทยอยู่ใน TH */
+    allCo:true, badge:'จากแผนผัง IT',
+    folders:{'หัวหน้า':['00_IT_MANAGEMENT','บริหารและกำกับงาน IT'], 'IT Support':['01_IT_SUPPORT','งานสนับสนุนและดูแลระบบ'], 'Programmer':['02_PROGRAMMER','งานพัฒนาซอฟต์แวร์'], 'ส่วนกลาง':['03_SHARED','ทรัพยากรร่วมกันทั้งฝ่าย']},
     start:{
-      'ส่วนกลาง':[['โปรแกรมและไดรเวอร์ > Hardware',''],['โปรแกรมและไดรเวอร์ > Software','']],
-      'IT Support':[['เอกสาร > บันทึกอนุมัติจัดซื้อ','ข้างในแยกตามปี แล้วแยกตามเดือน'],['เอกสาร > ใบเสนอราคา','ข้างในแยกตามปี แล้วแยกตามเดือน'],
-        ['คู่มือและแผนผัง > คู่มือ',''],['คู่มือและแผนผัง > แผนผังระบบ Network > BackOffice',''],['คู่มือและแผนผัง > แผนผังระบบ Network > Tsmile แต่ละสาขา','ข้างในแยกตามสาขา']],
-      'Programmer':[['Data Base','ข้างในแยกตาม Project']],
-      'หัวหน้า':[['แผนงานและงบประมาณ','ข้างในแยกตามปี แนะนำให้เป็นความลับ'],['รายงานผลงาน','ข้างในแยกตามปี']]
-    }, allCo:true,
-    common:['ทะเบียนอุปกรณ์และไลเซนส์','ผังกล้องวงจรปิด'],
-    tasks:['ส่งซ่อมและเคลม','สำรองข้อมูล','บัญชีผู้ใช้','เอกสารระบบ','แผนงานและงบประมาณ','รายงานผลงาน']},
+      'หัวหน้า':[['01_Policies_Standards','มาตรฐานสิทธิ์, นโยบาย Backup'],['02_Roadmap_Budget','แผนพัฒนา, โครงการลงทุน'],['03_Reports','รายงานรายเดือนและรายปี, สรุปผลงาน']],
+      'IT Support':[['01_ASSETS','อุปกรณ์, License, ประกัน'],['02_INFRASTRUCTURE','แยกตามสาขา แล้วเป็น LAN/Wi-Fi, CCTV, Server/NAS'],['03_ACCOUNTS_ACCESS','Email, บัญชีระบบ, Access Matrix'],['04_SERVICE_MAINTENANCE','Ticket, ประวัติซ่อม, PM'],['05_PROCUREMENT','ใบเสนอราคา, อนุมัติซื้อ, Vendor'],['06_BACKUP_RECOVERY','Config Backup, ทดสอบ Restore'],['07_KNOWLEDGE_BASE','SOP, วิธีแก้ปัญหา, คู่มือผู้ใช้'],['08_ARCHIVE','ระบบยุติ, อุปกรณ์ปลดระวาง']],
+      'Programmer':[['01_PLANNING_REPORTS','Roadmap, Timeline, ความคืบหน้า'],['02_PROJECTS','Requirement, Design, Git, Test'],['03_BACKUP','Database, Application, Restore'],['04_STANDARDS_TEMPLATES','Coding Standard, Template'],['05_SHARED_RESOURCES','UI Kit, Component, Library'],['06_RESEARCH_DEVELOPMENT','AI, Automation, Prototype'],['07_ARCHIVE','ระบบยุติ, โครงการที่ปิด']],
+      'ส่วนกลาง':[['Templates','แบบแจ้งงาน, แบบส่งมอบ, รายงาน'],['Common_Resources','โลโก้, ฟอนต์, เอกสารอ้างอิง']]
+    },
+    rules:[
+      ['แยกปีอย่างไร', ['ไม่แยกปี: ทะเบียนหลัก, แผนผังปัจจุบัน','แยกปี ค.ศ.: ใบเสนอราคา, ประวัติซ่อม, รายงาน','แยกตามระบบ แล้วตามปี: Backup, Change History']],
+      ['ข้อควรจำ', ['ไม่เก็บรหัสผ่านหรือ API Key ใช้ Password Manager','Source Code หลักอยู่ใน Git','จำกัดสิทธิ์ข้อมูลผู้ป่วยและ Backup']]
+    ],
+    common:[], tasks:[]},
   {name:'คลินิกทันตกรรม', code:'CLN', full:'Dental Clinic', about:'นัดหมาย ดูแลคนไข้ เบิกสิทธิ์ และปิดยอดรายวัน',
     informant:'', positions:[['หัวหน้า CLN',1,''],['ทันตแพทย์',1,''],['ผู้ช่วยทันตแพทย์',1,''],['เคาน์เตอร์',1,'']], roles:[],
     start:{
@@ -324,6 +334,11 @@ const PRESETS = [
 /* ตัวอย่างไฟล์ส่วนกลาง: ใช้ได้ทุกฝ่าย + เฉพาะฝ่าย (common ใน PRESETS) */
 const COMMON = ['คู่มือการทำงาน','แบบฟอร์ม','ประกาศและระเบียบ'];
 /* ฝ่ายที่ไม่มีปุ่ม แต่ตกลงตัวย่อไว้แล้ว */
+/* คำแปลไทยของชื่อโฟลเดอร์ภาษาอังกฤษ และโฟลเดอร์ย่อยที่มีชุดตายตัว */
+const TH = {'01_Policies_Standards':'นโยบายและมาตรฐาน', '02_Roadmap_Budget':'แผนงานและงบประมาณ', '03_Reports':'รายงานผู้บริหาร', '01_ASSETS':'ทะเบียนทรัพย์สิน IT', '02_INFRASTRUCTURE':'โครงสร้างพื้นฐาน', '03_ACCOUNTS_ACCESS':'บัญชีและสิทธิ์เข้าถึง', '04_SERVICE_MAINTENANCE':'บริการและซ่อมบำรุง', '05_PROCUREMENT':'เอกสารจัดซื้อ', '06_BACKUP_RECOVERY':'สำรองและกู้คืนข้อมูล', '07_KNOWLEDGE_BASE':'คู่มือและคลังความรู้', '08_ARCHIVE':'เอกสารเก่า', '01_PLANNING_REPORTS':'แผนพัฒนาและรายงาน', '02_PROJECTS':'โปรเจกต์แต่ละระบบ', '03_BACKUP':'สำรองข้อมูลโปรเจกต์', '04_STANDARDS_TEMPLATES':'มาตรฐานและแม่แบบ', '05_SHARED_RESOURCES':'ทรัพยากรทีมพัฒนา', '06_RESEARCH_DEVELOPMENT':'งานวิจัยและทดลอง', '07_ARCHIVE':'โปรเจกต์เก่า', 'Templates':'แบบฟอร์มและแม่แบบ', 'Common_Resources':'ทรัพยากรทั่วไป'};
+const SUBS = {'02_PROJECTS':[['01_REQUIREMENTS_PLANNING','ความต้องการและแผนงาน'], ['02_DESIGN','เอกสารออกแบบระบบ'], ['03_DEVELOPMENT','พัฒนาและอ้างอิง Git'], ['04_TESTING','ทดสอบและตรวจรับ UAT'], ['05_DEPLOYMENT','ติดตั้ง, Release, Rollback'], ['06_DOCUMENTATION_HANDOVER','เล่มโครงการ, คู่มือ, ส่งมอบ']]};
+/* ผังร่าง IT รุ่นก่อน: ตอนเปลี่ยนเป็นแบบใหม่ ลบเฉพาะอันที่ยังไม่ได้ตอบ */
+const OLD_IT = ['โปรแกรมและไดรเวอร์ > Hardware','โปรแกรมและไดรเวอร์ > Software','เอกสาร > บันทึกอนุมัติจัดซื้อ','เอกสาร > ใบเสนอราคา','คู่มือและแผนผัง > คู่มือ','คู่มือและแผนผัง > แผนผังระบบ Network > BackOffice','คู่มือและแผนผัง > แผนผังระบบ Network > Tsmile แต่ละสาขา','Data Base','แผนงานและงบประมาณ','รายงานผลงาน'];
 /* แผนกที่ใช้ตัวย่อของตัวเอง ไม่ใช้ของฝ่าย */
 const SECTION_CODES = {'programmer':'PGM', 'programer':'PGM'};
 const CODES = {'r&d':'RD', 'ธุรการ':'ADM', 'กฎหมาย':'LAW'};
@@ -340,6 +355,7 @@ const OPTS = {
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brk = s => esc(s).replace(/_/g, '_<wbr>');   // ชื่ออังกฤษยาว ตัดบรรทัดหลังขีดล่าง ไม่ตัดกลางคำ
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const norm = s => s.trim().replace(/\s+/g, ' ').toLowerCase();
 const split = s => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
@@ -355,7 +371,7 @@ const groups = d => [...d.positions, d.central];
 const okName = v => v.trim().replace(/[\\/:*?"<>|]/g, '-');
 const codeName = d => okName(d.code) || okName(d.name);
 const secCode = (d, p) => okName(p.code) || SECTION_CODES[norm(p.name)] || codeName(d);
-const cenName = d => `ส่วนกลาง ${codeName(d)}`;
+const cenName = d => d.flat ? secFolder(d, d.central).name : `ส่วนกลาง ${codeName(d)}`;
 
 let loadError = false;
 let state = load();
@@ -371,9 +387,9 @@ function clean(d){
   const id = okId(d.id), list = v => Array.isArray(v) ? v : [];
   const task = t => ({id:okId(t.id), name:str(t.name), who:arr(t.who).filter(x => /^(all|c|\d+)$/.test(x)), files:arr(t.files), stores:arr(t.stores), shared:arr(t.shared),
     secret:['yes','no'].includes(t.secret) ? t.secret : '', view:arr(t.view), edit:arr(t.edit), years:str(t.years), company:arr(t.company), note:str(t.note)});
-  return {id, name:str(d.name), code:str(d.code) || codeOf(str(d.name)), informant:str(d.informant), at:Number(d.at) || Date.now(), created:Number(d.created) || Date.now(),
+  return {id, flat:!!d.flat, name:str(d.name), code:str(d.code) || codeOf(str(d.name)), informant:str(d.informant), at:Number(d.at) || Date.now(), created:Number(d.created) || Date.now(),
     central:{...newCentral(id, d.central), tasks:list(d.central?.tasks).map(task)},
-    positions:list(d.positions).map(p => ({id:okId(p.id), name:str(p.name), code:str(p.code), count:Math.max(1, Number(p.count) || 1), people:str(p.people), tasks:list(p.tasks).map(task)}))};
+    positions:list(d.positions).map(p => ({id:okId(p.id), flat:!!d.flat, name:str(p.name), code:str(p.code), count:Math.max(1, Number(p.count) || 1), people:str(p.people), tasks:list(p.tasks).map(task)}))};
 }
 /* อ่านไม่ได้ = เก็บสำเนาของเดิมไว้ก่อนเสมอ ไม่ให้การบันทึกครั้งต่อไปทับหาย */
 function load(){
@@ -411,13 +427,24 @@ function folders(d){
   }
   return out;
 }
+/* ฝ่ายที่แยกตามงาน (flat): แผนก = โฟลเดอร์มีเลข งานอยู่ข้างในเลย ไม่มีโฟลเดอร์รายคน */
+function secFolder(d, p){
+  const map = presetOf(d.name)?.folders || {}, known = x => x.central ? map['ส่วนกลาง'] : isHead(x) ? map['หัวหน้า'] : map[Object.keys(map).find(k => norm(k) === norm(x.name))];
+  const hit = known(p); if(hit) return {name:hit[0], th:hit[1]};
+  if(p.central) return {name:'99_SHARED', th:'ส่วนกลาง'};
+  const n = Object.keys(map).length + d.positions.filter(x => !known(x)).indexOf(p);
+  return {name:`${String(n).padStart(2, '0')}_${okName(p.name).replace(/\s+/g, '_').toUpperCase()}`, th:''};
+}
+const addPos = (d, p) => { p.flat = !!d.flat; d.positions.push(p); return p; };
+const fullName = t => TH[t.name] ? `${t.name} ${TH[t.name]}` : t.name;
 /* คนที่ทำงานนี้ (ลำดับในตำแหน่ง) มีคนเดียว = คนนั้น ไม่ต้องถาม */
 function whoOf(p, t){
+  if(p.flat) return ['w'];
   if(p.central || t.who.includes('c')) return ['c'];
   const all = Array.from({length:p.count}, (_, i) => String(i + 1));
   return p.count === 1 || t.who.includes('all') ? all : all.filter(i => t.who.includes(i));
 }
-const whoText = (d, p, t) => { const f = folders(d).get(p.id); return whoOf(p, t).map(i => i === 'c' ? cenName(d) : f[i - 1].label).join(', '); };
+const whoText = (d, p, t) => { const f = folders(d).get(p.id); return whoOf(p, t).map(i => i === 'c' ? cenName(d) : i === 'w' ? secFolder(d, p).name : f[i - 1].label).join(', '); };
 /* ชื่อโฟลเดอร์แผนก: แผนก IT Support, แผนกสรรหา */
 const secName = p => { const n = p.name.trim(); return /^(แผนก|ฝ่าย)/.test(n) ? n : 'แผนก' + (/^[ก-๙]/.test(n) ? '' : ' ') + n; };
 const withName = x => x.name ? `${x.label} ${x.name}` : x.label;
@@ -492,6 +519,7 @@ function deptHtml(d){
       <label class="by">ผู้ให้ข้อมูล<input class="field" data-b="informant" data-fk="f:informant" value="${esc(d.informant)}" placeholder="ชื่อหัวหน้าฝ่าย" autocomplete="off"></label>
     </div>
     ${aboutHtml(d)}
+    ${canConvert(d) ? '<div class="fill"><button class="btn main" data-a="convert" data-fk="convert">เปลี่ยนเป็นผัง IT แบบใหม่</button></div>' : ''}
     ${canFill(d) ? '<div class="fill"><button class="btn" data-a="fill" data-fk="fill">เติมโฟลเดอร์ตามผังร่างของฝ่ายนี้</button></div>' : ''}
     <p class="ask">1. ในฝ่ายมีตำแหน่งอะไรบ้าง กี่คน &nbsp;2. แต่ละตำแหน่งทำงานอะไรบ้าง</p>
     ${d.positions.map(p => posHtml(d, p)).join('')}
@@ -506,9 +534,10 @@ function barHtml(miss){
   return miss.length ? `<p>เหลืออีก ${miss.length} ข้อ</p><button class="btn main" data-a="next" data-fk="next">ถามข้อต่อไป</button>`
     : `<p class="ok">ฝ่ายนี้ครบแล้ว</p><button class="btn" data-a="go" data-v="tree" data-fk="totree">ดูผัง</button><button class="btn main" data-a="go" data-v="new" data-fk="next">ถามฝ่ายต่อไป</button>`;
 }
-const labText = (d, p) => 'โฟลเดอร์: ' + (p.central ? cenName(d) : (isHead(p) ? '' : secName(p) + ' > ') + folders(d).get(p.id).map(withName).join(', '));
+const labText = (d, p) => 'โฟลเดอร์: ' + (p.flat ? `${secFolder(d, p).name} ${secFolder(d, p).th}`.trim() : p.central ? cenName(d) : (isHead(p) ? '' : secName(p) + ' > ') + folders(d).get(p.id).map(withName).join(', '));
 const addChip = (a, id, v) => `<button class="chip add" data-a="${a}" data-id="${id}" data-v="${esc(v)}" data-fk="${a}:${id}:${esc(v)}">+ ${esc(v)}</button>`;
 function suggHtml(d, p){
+  if(d.flat) return '';
   const pre = presetOf(d.name), left = (p.central ? [...(pre?.common || []), ...COMMON] : pre?.tasks || []).filter(x => !p.tasks.some(t => segs(t.name).some(n => norm(n) === norm(x))));
   if(!left.length) return '';
   if(p.tasks.length && sugg !== p.id) return `<button class="btn quiet" data-a="sugg" data-id="${p.id}" data-fk="sugg:${p.id}">เลือกจากตัวอย่าง</button>`;
@@ -528,7 +557,7 @@ const tasksHtml = (d, p, ph, btn) => `${p.tasks.map(t => taskHtml(d, p, t)).join
 function centralHtml(d){
   const p = d.central;
   return `<section class="folder central">
-    <div class="tab"><b data-cen>${esc(cenName(d))}</b></div>
+    <div class="tab"><b data-cen>${esc(cenName(d))}</b>${d.flat ? `<span>${esc(secFolder(d, p).th)}</span>` : ''}</div>
     <div class="body"><p class="ask">ไฟล์ที่ทั้งฝ่ายใช้ร่วมกันมีอะไรบ้าง เก็บไว้ที่เดียว</p>
       ${tasksHtml(d, p, 'พิมพ์ชื่อเรื่อง', 'เพิ่ม')}
       ${p.tasks.length ? '' : `<div class="same"><button class="chip" data-a="noCen" data-fk="noCen" aria-pressed="${p.none}">ฝ่ายนี้ไม่มีไฟล์ส่วนกลาง</button></div>`}
@@ -540,7 +569,7 @@ function posHtml(d, p){
     <div class="body">
       <div class="meta">
         <div class="count"><button data-a="cnt" data-id="${p.id}" data-v="-1" data-fk="c-:${p.id}" aria-label="ลดจำนวนคน">−</button><output>${p.count} คน</output><button data-a="cnt" data-id="${p.id}" data-v="1" data-fk="c+:${p.id}" aria-label="เพิ่มจำนวนคน">+</button></div>
-        ${isHead(p) ? '' : `<label class="pcode">ตัวย่อ<input class="field" data-b="pcode" data-id="${p.id}" data-fk="pcode:${p.id}" value="${esc(p.code)}" placeholder="${esc(secCode(d, {...p, code:''}))}" autocomplete="off" autocapitalize="characters"></label>`}
+        ${isHead(p) || p.flat ? '' : `<label class="pcode">ตัวย่อ<input class="field" data-b="pcode" data-id="${p.id}" data-fk="pcode:${p.id}" value="${esc(p.code)}" placeholder="${esc(secCode(d, {...p, code:''}))}" autocomplete="off" autocapitalize="characters"></label>`}
         <input class="field" data-b="people" data-id="${p.id}" data-fk="people:${p.id}" value="${esc(p.people)}" placeholder="ชื่อคน คั่นด้วย , (ไม่ใส่ก็ได้)" aria-label="ชื่อคนในตำแหน่ง" autocomplete="off">
         <p class="fname" data-lab="${p.id}">${esc(labText(d, p))}</p>
       </div>
@@ -550,13 +579,13 @@ function posHtml(d, p){
 function spreadHtml(p, t){ const n = p.tasks.filter(x => x !== t && untouched(x)).length; return n ? `<button class="btn same" data-a="spread" data-id="${t.id}" data-fk="spread">ใช้คำตอบนี้กับอีก ${n} งานที่ยังว่างในช่องนี้</button>` : ''; }
 function taskHtml(d, p, t){
   const m = taskMissing(t).length, on = open === t.id;
-  let h = `<div class="sheet"><div class="sheet-h"><button class="sheet-t" data-a="open" data-id="${t.id}" data-fk="open:${t.id}" aria-expanded="${on}"><b>${esc(t.name)}</b><span class="tag ${m ? '' : 'ok'}">${m ? `เหลือ ${m} ข้อ` : 'ครบแล้ว'}</span></button>
+  let h = `<div class="sheet"><div class="sheet-h"><button class="sheet-t" data-a="open" data-id="${t.id}" data-fk="open:${t.id}" aria-expanded="${on}"><b>${brk(t.name)}${TH[t.name] ? ` <small class="th">${esc(TH[t.name])}</small>` : ''}</b><span class="tag ${m ? '' : 'ok'}">${m ? `เหลือ ${m} ข้อ` : 'ครบแล้ว'}</span></button>
     <button class="del" data-a="delTask" data-id="${t.id}" aria-label="ลบงาน ${esc(t.name)}">ลบ</button></div>`;
   if(on){
     const prev = prevAnswered(d, t), q = (f, title, body) => `<div class="q ${answered(t, f) ? 'done' : ''}" id="q-${f}"><h3>${title}</h3><div>${body}</div></div>`;
     h += `<div class="qs">
       ${prev && untouched(t) ? `<button class="btn same" data-a="same" data-id="${t.id}" data-fk="same">ตอบเหมือนงาน “${esc(prev.name)}”</button>` : ''}
-      ${p.central ? '' : q('who', '2. ใครทำงานนี้', whoChips(d, p, t))}
+      ${p.central || p.flat ? '' : q('who', '2. ใครทำงานนี้', whoChips(d, p, t))}
       ${q('files', '3. มีไฟล์อะไร', chips(t, 'files'))}
       ${q('stores', '4. ตอนนี้เก็บที่ไหน', chips(t, 'stores'))}
       ${q('shared', '5. ใช้ร่วมกับฝ่ายไหน', chips(t, 'shared'))}
@@ -612,7 +641,7 @@ function taskNode(t, quiet){
   if(t.years) info.push('เก็บย้อนหลัง: ' + t.years);
   if(t.note.trim()) info.push(t.note.trim());
   const m = quiet ? [] : taskMissing(t).map(f => f === 'secret' && t.secret === 'yes' ? 'ใครดูและแก้ได้' : ASKED[f]);
-  return {name:segs(t.name).at(-1) || t.name, lock:t.secret === 'yes', info, miss:m.length ? 'ยังไม่ได้ถาม: ' + m.join(', ') : ''};
+  return {name:segs(t.name).at(-1) || t.name, sub:TH[t.name] || '', th:!!TH[t.name], ...(SUBS[t.name] ? {kids:SUBS[t.name].map(([name, sub]) => ({name, sub, th:true, info:[]}))} : {}), lock:t.secret === 'yes', info, miss:m.length ? 'ยังไม่ได้ถาม: ' + m.join(', ') : ''};
 }
 /* node = {name, sub, kids} หรือ {name, lock, info, miss}; ไม่มีชื่อ = ข้อความบอกสิ่งที่ยังขาด */
 function nest(tasks, quiet){
@@ -631,6 +660,8 @@ function nest(tasks, quiet){
 /* โฟลเดอร์ใน 1 ฝ่าย: c = ชื่อบริษัท หรือ null = ทุกงานของฝ่าย (ผังแต่ละฝ่าย ไม่ไล่ข้อที่ยังไม่ได้ถาม) */
 function deptKids(d, c){
   const all = c === null, f = folders(d), hit = t => all || t.company.includes(c);
+  if(d.flat) return groups(d).map(p => ({f:secFolder(d, p), ts:p.tasks.filter(hit)})).filter(x => all || x.ts.length).sort((a, b) => a.f.name < b.f.name ? -1 : 1)
+    .map(({f, ts}) => ts.length ? {name:f.name, sub:f.th, th:true, kids:nest(ts, all)} : {name:f.name, sub:f.th, th:true, info:['ยังไม่มีไฟล์']});
   const cen = groups(d).flatMap(p => p.tasks.filter(t => hit(t) && whoOf(p, t)[0] === 'c'));
   const people = p => {
     const xs = f.get(p.id), out = [];
@@ -657,11 +688,11 @@ function treeData(){
       p.tasks.forEach(t => t.company.forEach(c => cos.add(c)));
       const wait = nest(p.tasks.filter(t => !ready(t) || !t.company.length));
       if(!p.central){
-        const idle = f.get(p.id).filter(x => !p.tasks.some(t => whoOf(p, t).includes(x.i)));
+        const idle = p.flat ? [] : f.get(p.id).filter(x => !p.tasks.some(t => whoOf(p, t).includes(x.i)));
         if(!p.tasks.length) wait.push({miss:'ยังไม่ได้ถามงาน'});
         else if(idle.length && p.tasks.every(ready)) wait.push({miss:'ยังไม่มีงาน: ' + idle.map(withName).join(', ')});
       }
-      if(wait.length) left.push({name:p.central ? cenName(d) : isHead(p) ? p.name : secName(p), sub:p.central ? '' : `${p.count} คน`, kids:wait});
+      if(wait.length) left.push({name:p.central ? cenName(d) : p.flat ? secFolder(d, p).name : isHead(p) ? p.name : secName(p), sub:p.central ? '' : `${p.count} คน`, kids:wait});
     }
     if(left.length) none.push({name:deptTitle(d), kids:left});
   }
@@ -677,10 +708,12 @@ function mapData(){
   return [...made, ...state.depts.filter(d => !presetOf(d.name)).map(d => one(d, -1))];
 }
 function nodeHtml(n){
-  if(n.kids) return `<li><details open><summary><i class="fo"></i><span>${esc(n.name)}${n.sub ? ` <small>${esc(n.sub)}</small>` : ''}</span></summary><ul>${n.kids.map(nodeHtml).join('')}</ul></details></li>`;
+  const sub = n.sub ? ` <small${n.th ? ' class="th"' : ''}>${esc(n.sub)}</small>` : '';
+  if(n.kids) return `<li><details open><summary><i class="fo"></i><span>${brk(n.name)}${sub}${n.lock ? '<b class="lock">ลับ</b>' : ''}</span></summary><ul>${(n.info || []).length || n.miss ? `<li class="leaf"><i></i><div>${(n.info || []).map(x => `<p>${esc(x)}</p>`).join('')}${n.miss ? `<p class="miss">${esc(n.miss)}</p>` : ''}</div></li>` : ''}${n.kids.map(nodeHtml).join('')}</ul></details></li>`;
   if(!n.name) return `<li class="leaf"><i></i><p class="miss">${esc(n.miss)}</p></li>`;
-  return `<li class="leaf"><i class="fo"></i><div><b>${esc(n.name)}</b>${n.sub ? ` <small>${esc(n.sub)}</small>` : ''}${n.lock ? '<span class="lock">ลับ</span>' : ''}${(n.info || []).map(x => `<p>${esc(x)}</p>`).join('')}${n.miss ? `<p class="miss">${esc(n.miss)}</p>` : ''}</div></li>`;
+  return `<li class="leaf"><i class="fo"></i><div><b>${brk(n.name)}</b>${sub}${n.lock ? '<span class="lock">ลับ</span>' : ''}${(n.info || []).map(x => `<p>${esc(x)}</p>`).join('')}${n.miss ? `<p class="miss">${esc(n.miss)}</p>` : ''}</div></li>`;
 }
+const rulesHtml = d => d.flat && presetOf(d.name)?.rules ? `<div class="rules">${presetOf(d.name).rules.map(([h, l]) => `<b>${esc(h)}</b>${l.map(x => `<p>${esc(x)}</p>`).join('')}`).join('')}</div>` : '';
 let mode = 'dept';   // ผังแต่ละฝ่าย 'dept' | ผังแต่ละบริษัท 'co'
 function treeHtml(){
   const g = mode === 'dept' ? mapData() : treeData(), b = (v, l) => `<button class="chip" data-a="mode" data-v="${v}" data-fk="mode:${v}" aria-pressed="${mode === v}">${l}</button>`;
@@ -690,8 +723,8 @@ function treeHtml(){
   <p class="lead">อันที่ติดป้าย “ร่าง” คิดจากงานทั่วไป ต้องถามหัวหน้าฝ่ายก่อนใช้จริง</p>
   <div class="chips jump">${g.map((x, i) => `<button class="chip" data-a="jump" data-v="${i}" data-fk="jump:${i}">${esc(deptTitle(x.d))}</button>`).join('')}</div>
   <div class="tools">${copyBtn}</div>
-  <div class="maps">${g.map((x, i) => `<section class="drive" id="map-${i}"><h3>${esc(x.title)}${x.draft ? '<span class="draft">ร่าง</span>' : ''}</h3><ul class="tree">${x.kids.map(nodeHtml).join('')}</ul>
-    <div class="drive-f">${x.draft ? `<button class="btn" data-a="preset" data-v="${x.preset}">เริ่มถามฝ่ายนี้จากผังร่าง</button>` : `<button class="btn" data-a="go" data-v="${esc(x.d.id)}">เปิดหน้าถาม (${statusOf(x.d)})</button>`}</div></section>`).join('')}</div>`;
+  <div class="maps">${g.map((x, i) => `<section class="drive" id="map-${i}"><h3>${esc(x.title)}${x.draft ? `<span class="draft">${esc(PRESETS[x.preset].badge || 'ร่าง')}</span>` : ''}</h3><ul class="tree">${x.kids.map(nodeHtml).join('')}</ul>${rulesHtml(x.d)}
+    <div class="drive-f">${x.draft ? `<button class="btn" data-a="preset" data-v="${x.preset}">เริ่มถามฝ่ายนี้จากผังนี้</button>` : `<button class="btn" data-a="go" data-v="${esc(x.d.id)}">เปิดหน้าถาม (${statusOf(x.d)})</button>`}</div></section>`).join('')}</div>`;
   if(!g.length) return `${head}<p class="lead">ผังแต่ละบริษัทจะขึ้นเมื่อจดแล้วว่างานไหนเป็นของบริษัทไหน กด “เพิ่มฝ่าย” เพื่อเริ่มถาม</p>`;
   return `${head}<p class="lead">สร้างจากคำตอบที่กรอก ไล่เป็นบริษัท ฝ่าย แผนก คน งาน และมีส่วนกลางทุกฝ่าย</p>
   <div class="tools">${copyBtn}</div>
@@ -717,7 +750,7 @@ function rows(){
     for(const p of groups(d)){
       const b = [...a, p.name, p.central ? '-' : String(p.count), p.people];
       if(!p.tasks.length && !p.central) out.push([...b, ...Array(HEAD.length - b.length).fill('')]);
-      for(const t of p.tasks) out.push([...b, t.name, whoText(d, p, t), j(t.company), j(t.files), j(t.stores), j(t.shared), t.secret === 'yes' ? 'ลับ' : t.secret === 'no' ? 'ไม่ลับ' : '',
+      for(const t of p.tasks) out.push([...b, fullName(t), whoText(d, p, t), j(t.company), j(t.files), j(t.stores), j(t.shared), t.secret === 'yes' ? 'ลับ' : t.secret === 'no' ? 'ไม่ลับ' : '',
         t.secret === 'yes' ? j(t.view) : '', t.secret === 'yes' ? j(t.edit) : '', t.years, t.note]);
     }
   }
@@ -742,10 +775,10 @@ function lineText(d){
   const L = [`ฝ่าย: ${d.name}`, `ผู้ให้ข้อมูล: ${d.informant || '-'}`], v = a => a.length ? a.join(', ') : 'ยังไม่ได้ถาม';
   for(const p of groups(d)){
     if(p.central && !p.tasks.length) continue;
-    L.push('', p.central ? cenName(d) : isHead(p) ? p.name : `${secName(p)} ${p.count} คน`);
+    L.push('', p.central ? cenName(d) : p.flat ? secFolder(d, p).name : isHead(p) ? p.name : `${secName(p)} ${p.count} คน`);
     if(!p.tasks.length) L.push('- ยังไม่ได้ถามงาน');
     for(const t of p.tasks){
-      L.push(`- ${t.name}`, `  โฟลเดอร์ของ: ${whoText(d, p, t) || 'ยังไม่ได้ถาม'}`, `  บริษัท: ${v(t.company)}`, `  ไฟล์: ${v(t.files)}`, `  เก็บที่: ${v(t.stores)}`, `  ใช้ร่วมกับ: ${v(t.shared)}`,
+      L.push(`- ${fullName(t)}`, `  โฟลเดอร์ของ: ${whoText(d, p, t) || 'ยังไม่ได้ถาม'}`, `  บริษัท: ${v(t.company)}`, `  ไฟล์: ${v(t.files)}`, `  เก็บที่: ${v(t.stores)}`, `  ใช้ร่วมกับ: ${v(t.shared)}`,
         t.secret === 'yes' ? `  ความลับ: ลับ (ดูได้: ${v(t.view)} / แก้ได้: ${v(t.edit)})` : `  ความลับ: ${t.secret === 'no' ? 'ไม่ลับ' : 'ยังไม่ได้ถาม'}`, `  เก็บย้อนหลัง: ${t.years || 'ยังไม่ได้ถาม'}`);
       if(t.note.trim()) L.push(`  หมายเหตุ: ${t.note}`);
     }
@@ -791,13 +824,21 @@ function fillStart(d){
   for(const [who, list] of Object.entries(pre?.start || {})){
     let p = who === 'ส่วนกลาง' ? d.central : who === 'หัวหน้า' ? d.positions.find(isHead) : d.positions.find(x => norm(x.name) === norm(who));
     if(!p && who === 'หัวหน้า') continue;
-    if(!p){ p = newPos(who); d.positions.push(p); }
+    if(!p) p = addPos(d, newPos(who));
     for(const [name, note] of list) if(!p.tasks.some(t => norm(t.name) === norm(name))) p.tasks.push({...newTask(name), note, company:pre.allCo ? [...OPTS.company] : []});
   }
 }
-const canFill = d => { const st = presetOf(d.name)?.start; return !!st && !Object.values(st).flat().some(([n]) => groups(d).some(p => p.tasks.some(t => norm(t.name) === norm(n)))); };
+const canConvert = d => !!presetOf(d.name)?.folders && !d.flat;
+function convert(d){
+  d.flat = true; d.positions.forEach(p => { p.flat = true; });
+  for(const p of groups(d)) p.tasks = p.tasks.filter(t => !(OLD_IT.includes(t.name) && untouched(t)));
+  fillStart(d);
+}
+const canFill = d => { const st = presetOf(d.name)?.start; return !!st && !canConvert(d) && !Object.values(st).flat().some(([n]) => groups(d).some(p => p.tasks.some(t => norm(t.name) === norm(n)))); };
 function newDept(name, preset){
-  const id = uid(), d = {id, central:newCentral(id), name:name.trim(), code:codeOf(name), informant:preset?.informant || '', created:Date.now(), at:Date.now(), positions:(preset?.positions || []).map(a => newPos(...a))};
+  const id = uid(), d = {id, central:newCentral(id), name:name.trim(), code:codeOf(name), informant:preset?.informant || '', created:Date.now(), at:Date.now(), positions:[]};
+  d.flat = !!preset?.folders;
+  (preset?.positions || []).forEach(a => addPos(d, newPos(...a)));
   if(preset) fillStart(d);
   return d;
 }
@@ -815,7 +856,7 @@ function commit(k){
   const v = (drafts[k] || '').trim(); delete drafts[k];
   if(!v) return false;
   if(k === 'dept'){ openDept(v, presetOf(v)); return true; }
-  if(k === 'pos'){ const d = curDept(); if(!d) return false; split(v).forEach(n => d.positions.push(newPos(n))); touch(d); return true; }
+  if(k === 'pos'){ const d = curDept(); if(!d) return false; split(v).forEach(n => addPos(d, newPos(n))); touch(d); return true; }
   if(k.startsWith('task:')){ const r = findPos(k.slice(5)); if(!r) return false; split(v).forEach(n => r.p.tasks.push(newTask(n))); touch(r.d); return true; }
   const [, id, f] = k.split(':'), r = findTask(id); if(!r) return false;
   if(f === 'years') r.t.years = /^\d+$/.test(v) ? `${v} ปี` : v;
@@ -854,11 +895,12 @@ document.addEventListener('click', e => {
   if(a === 'pick'){ const r = findTask(id); pick(r.t, f, v); touch(r.d); return render(); }
   if(a === 'same'){ const r = findTask(id), s = prevAnswered(r.d, r.t); if(s){ copyAnswers(s, r.t, r.p.tasks.includes(s)); touch(r.d); } return render('open:' + id); }
   if(a === 'spread'){ const s = snap(), r = findTask(id), to = r.p.tasks.filter(x => x !== r.t && untouched(x)); to.forEach(x => copyAnswers(r.t, x, true)); touch(r.d); render(); return toast(`ใส่คำตอบให้ ${to.length} งานแล้ว`, s); }
+  if(a === 'convert'){ const s = snap(), d = curDept(); convert(d); open = ''; touch(d); render(); return toast('เปลี่ยนเป็นผังแบบใหม่แล้ว งานที่ตอบไว้ยังอยู่', s); }
   if(a === 'fill'){ const s = snap(), d = curDept(); fillStart(d); touch(d); render(); return toast('เติมโฟลเดอร์ตามผังแล้ว', s); }
   if(a === 'noCen'){ const d = curDept(); d.central.none = !d.central.none; touch(d); return render(); }
   if(a === 'sugg'){ sugg = id; return render(); }
   if(a === 'addTask'){ const r = findPos(id); r.p.tasks.push(newTask(v)); sugg = id; touch(r.d); return render(); }
-  if(a === 'addRole'){ const d = curDept(); d.positions.push(newPos(v)); touch(d); return render(); }
+  if(a === 'addRole'){ const d = curDept(); addPos(d, newPos(v)); touch(d); return render(); }
   if(a === 'delTask'){ const s = snap(), r = findTask(id); r.p.tasks = r.p.tasks.filter(t => t.id !== id); touch(r.d); render(); return toast(`ลบงาน “${r.t.name}” แล้ว`, s); }
   if(a === 'delPos'){ const s = snap(), r = findPos(id); r.d.positions = r.d.positions.filter(p => p.id !== id); touch(r.d); render(); return toast(`ลบตำแหน่ง “${r.p.name}” แล้ว`, s); }
   if(a === 'delDept'){ const s = snap(), d = curDept(); state.depts = state.depts.filter(x => x !== d); save(); view = state.depts[0]?.id || 'new'; open = ''; render(); return toast(`ลบฝ่าย “${d.name}” แล้ว`, s); }
