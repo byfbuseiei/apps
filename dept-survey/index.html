@@ -70,6 +70,9 @@ h2{font-size:27px;line-height:1.35}
 .who{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1fr);gap:14px;margin:0 0 26px}
 .who label{display:block;font-weight:700}
 .who .field{margin-top:4px;font-weight:400}
+.about{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin:-8px 0 22px}
+.about b{display:block}
+.chip small{font-size:15px;color:var(--mut)}
 .ask{font-weight:700;margin:0 0 12px}
 
 /* แฟ้ม: หนึ่งแฟ้มต่อหนึ่งตำแหน่ง */
@@ -176,20 +179,24 @@ th{background:#d3dedb;white-space:nowrap}
 const KEY = 'dept-drive-survey-2569';
 
 /* ปุ่มลัดชื่อฝ่าย: code = ตัวย่อตั้งชื่อโฟลเดอร์, positions = ใส่ให้เลย, roles / tasks = ตัวอย่างให้กดเพิ่ม (ไม่ใส่ให้เอง)
-   ตำแหน่ง จำนวนคน และชื่อของทีมบัญชี มาจากผังห้องบัญชี/การเงิน */
+   full / about = คำอธิบายทีม; จำนวนคนของทีมบัญชีมาจากผังห้องบัญชี/การเงิน ไม่ใส่ชื่อคนในไฟล์นี้ */
 const PRESETS = [
-  {name:'บัญชี AR', code:'AR', informant:'', positions:[['หัวหน้า AR',1,''],['AR',4,'']], roles:[],
+  {name:'บัญชี AR', code:'AR', full:'Accounts Receivable', th:'ลูกหนี้', about:'ดูว่าใครค้างเงินเรา ออกใบแจ้งหนี้ ตามเก็บเงิน',
+    informant:'', positions:[['หัวหน้า AR',1,''],['AR',4,'']], roles:[],
     common:['ทะเบียนลูกค้า'],
-    tasks:['ออกใบแจ้งหนี้','วางบิล','รับชำระเงิน','ติดตามหนี้','ใบลดหนี้','รายงานลูกหนี้คงค้าง']},
-  {name:'บัญชี FN', code:'FN', informant:'', positions:[['หัวหน้า FN',1,''],['FN',3,'']], roles:[],
+    tasks:['ออกใบแจ้งหนี้','ตามเก็บเงิน','ลูกหนี้คงค้าง','วางบิล','รับชำระเงิน','ใบลดหนี้']},
+  {name:'บัญชี FN', code:'FN', full:'Finance', th:'การเงิน', about:'รับเงิน โอนเงิน เช็กยอดธนาคาร ดูว่าเงินพอใช้ไหม',
+    informant:'', positions:[['หัวหน้า FN',1,''],['FN',3,'']], roles:[],
     common:['ข้อมูลบัญชีธนาคาร'],
-    tasks:['จ่ายเงิน','รับเงิน','กระทบยอดธนาคาร','เงินสดย่อย','รายงานเงินสดประจำวัน']},
-  {name:'บัญชี AP', code:'AP', informant:'', positions:[['หัวหน้า AP',1,''],['AP',4,'']], roles:[],
+    tasks:['รับเงิน','โอนเงิน','เช็กยอดธนาคาร','แผนใช้เงิน','เงินสดย่อย']},
+  {name:'บัญชี AP', code:'AP', full:'Accounts Payable', th:'เจ้าหนี้', about:'ดูว่าเราค้างเงินใคร รับบิล ตรวจบิล ตั้งเรื่องจ่าย',
+    informant:'', positions:[['หัวหน้า AP',1,''],['AP',4,'']], roles:[],
     common:['ทะเบียนเจ้าหนี้'],
-    tasks:['รับวางบิล','ตรวจใบแจ้งหนี้','ตั้งเจ้าหนี้','เตรียมจ่าย','ภาษีหัก ณ ที่จ่าย','รายงานเจ้าหนี้คงค้าง']},
-  {name:'บัญชี ACC', code:'ACC', informant:'', positions:[['ACC-AEC',1,'']], roles:[],
+    tasks:['รับบิล','ตรวจบิล','ตั้งเรื่องจ่าย','เจ้าหนี้คงค้าง','ภาษีหัก ณ ที่จ่าย']},
+  {name:'บัญชี ACC', code:'ACC', full:'Accounting', th:'บัญชี', about:'ลงบัญชี ปิดงบ ทำภาษี',
+    informant:'', positions:[['ACC-AEC',1,'']], roles:[],
     common:['ผังบัญชี'],
-    tasks:['บันทึกบัญชี','ปิดงบ','ภาษีมูลค่าเพิ่ม','ทะเบียนทรัพย์สิน','เอกสารผู้สอบบัญชี']},
+    tasks:['ลงบัญชี','ปิดงบ','ทำภาษี','ทะเบียนทรัพย์สิน','เอกสารผู้สอบบัญชี']},
   {name:'บริหารสำนักงาน', code:'MGT', informant:'', positions:[['หัวหน้า MGT',1,'']], roles:['ผู้บริหาร','เลขานุการ'],
     common:['โครงสร้างองค์กร'],
     tasks:['รายงานผู้บริหาร','สรุปประชุม','สัญญา','แผนงานประจำปี','นโยบายและประกาศ']},
@@ -371,11 +378,12 @@ function startHtml(){
   const has = n => state.depts.some(d => norm(d.name) === norm(n));
   return `<h2>จะถามฝ่ายไหน</h2>
   <div class="start">
-    <div class="chips">${PRESETS.map((p, i) => `<button class="chip" data-a="preset" data-v="${i}" data-fk="preset:${i}">${esc(p.name)}${has(p.name) ? ' (ถามต่อ)' : ''}</button>`).join('')}</div>
+    <div class="chips">${PRESETS.map((p, i) => `<button class="chip" data-a="preset" data-v="${i}" data-fk="preset:${i}">${esc(p.name)}${p.th ? ` <small>${esc(p.th)}</small>` : ''}${has(p.name) ? ' (ถามต่อ)' : ''}</button>`).join('')}</div>
     <p class="or">หรือพิมพ์ชื่อฝ่ายเอง</p>
     <div class="row"><input class="field" data-d="dept" data-fk="dept" value="${esc(drafts.dept)}" placeholder="เช่น จัดซื้อ" aria-label="ชื่อฝ่าย" autocomplete="off"><button class="btn main" data-a="add" data-v="dept">เริ่มถาม</button></div>
   </div>`;
 }
+function aboutHtml(d){ const p = presetOf(d.name); return p?.about ? `<p class="about"><b>${esc(p.full)} (${esc(p.th)})</b> ${esc(p.about)}</p>` : ''; }
 function deptHtml(d){
   const miss = missing(d);
   return `<div class="who">
@@ -383,6 +391,7 @@ function deptHtml(d){
       <label>ตัวย่อ<input class="field" data-b="code" data-fk="f:code" value="${esc(d.code)}" placeholder="เช่น HR" autocomplete="off" autocapitalize="characters"></label>
       <label class="by">ผู้ให้ข้อมูล<input class="field" data-b="informant" data-fk="f:informant" value="${esc(d.informant)}" placeholder="ชื่อหัวหน้าฝ่าย" autocomplete="off"></label>
     </div>
+    ${aboutHtml(d)}
     <p class="ask">1. ในฝ่ายมีตำแหน่งอะไรบ้าง กี่คน &nbsp;2. แต่ละตำแหน่งทำงานอะไรบ้าง</p>
     ${d.positions.map(p => posHtml(d, p)).join('')}
     <div class="row"><input class="field" data-d="pos" data-fk="pos" value="${esc(drafts.pos)}" placeholder="พิมพ์ชื่อแผนก" aria-label="เพิ่มแผนกหรือตำแหน่ง" autocomplete="off"><button class="btn" data-a="add" data-v="pos">เพิ่มแผนก</button></div>
