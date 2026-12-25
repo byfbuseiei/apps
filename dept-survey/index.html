@@ -88,6 +88,8 @@ h2{font-size:27px;line-height:1.35}
 .count output{min-width:58px;text-align:center;font-weight:700}
 .meta .field{flex:1;min-width:190px;width:auto;border-color:var(--manila-edge);background:#fffaf0}
 
+.meta .pcode{display:flex;align-items:center;gap:8px;font-weight:700}
+.meta .pcode .field{flex:none;width:92px;min-width:0;font-weight:400}
 .fname{flex:1 1 100%;font-weight:700}
 .gap{height:26px}
 .central .tab b{font-size:19px;padding:6px 8px;overflow-wrap:anywhere}
@@ -246,6 +248,8 @@ const PRESETS = [
 /* ตัวอย่างไฟล์ส่วนกลาง: ใช้ได้ทุกฝ่าย + เฉพาะฝ่าย (common ใน PRESETS) */
 const COMMON = ['คู่มือการทำงาน','แบบฟอร์ม','ประกาศและระเบียบ'];
 /* ฝ่ายที่ไม่มีปุ่ม แต่ตกลงตัวย่อไว้แล้ว */
+/* แผนกที่ใช้ตัวย่อของตัวเอง ไม่ใช้ของฝ่าย */
+const SECTION_CODES = {'programmer':'PGM', 'programer':'PGM'};
 const CODES = {'r&d':'RD', 'ธุรการ':'ADM', 'กฎหมาย':'LAW'};
 const NONE = 'ไม่ใช้ร่วม';
 const OPTS = {
@@ -267,12 +271,14 @@ const split = s => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
 const newTask = name => ({id:uid(), name, who:[], files:[], stores:[], shared:[], secret:'', view:[], edit:[], years:'', company:[], note:''});
 const presetOf = name => PRESETS.find(p => norm(p.name) === norm(name));
 const codeOf = name => presetOf(name)?.code || CODES[norm(name)] || '';
-const newPos = (name, count = 1, people = '') => ({id:uid(), name, count, people, tasks:[]});
+const newPos = (name, count = 1, people = '') => ({id:uid(), name, code:'', count, people, tasks:[]});
 
 /* ส่วนกลาง: ทุกฝ่ายมี 1 โฟลเดอร์ เก็บเหมือนตำแหน่งหนึ่ง แต่ไม่มีคน; none = ถามแล้ว ไม่มีไฟล์ */
 const newCentral = (id, o) => ({id:id + '-c', name:'ส่วนกลาง', count:1, people:'', central:true, none:!!o?.none, tasks:[]});
 const groups = d => [...d.positions, d.central];
-const codeName = d => (d.code.trim() || d.name.trim()).replace(/[\\/:*?"<>|]/g, '-');
+const okName = v => v.trim().replace(/[\\/:*?"<>|]/g, '-');
+const codeName = d => okName(d.code) || okName(d.name);
+const secCode = (d, p) => okName(p.code) || SECTION_CODES[norm(p.name)] || codeName(d);
 const cenName = d => `ส่วนกลาง ${codeName(d)}`;
 
 let loadError = false;
@@ -291,7 +297,7 @@ function clean(d){
     secret:['yes','no'].includes(t.secret) ? t.secret : '', view:arr(t.view), edit:arr(t.edit), years:str(t.years), company:arr(t.company), note:str(t.note)});
   return {id, name:str(d.name), code:str(d.code) || codeOf(str(d.name)), informant:str(d.informant), at:Number(d.at) || Date.now(), created:Number(d.created) || Date.now(),
     central:{...newCentral(id, d.central), tasks:list(d.central?.tasks).map(task)},
-    positions:list(d.positions).map(p => ({id:okId(p.id), name:str(p.name), count:Math.max(1, Number(p.count) || 1), people:str(p.people), tasks:list(p.tasks).map(task)}))};
+    positions:list(d.positions).map(p => ({id:okId(p.id), name:str(p.name), code:str(p.code), count:Math.max(1, Number(p.count) || 1), people:str(p.people), tasks:list(p.tasks).map(task)}))};
 }
 /* อ่านไม่ได้ = เก็บสำเนาของเดิมไว้ก่อนเสมอ ไม่ให้การบันทึกครั้งต่อไปทับหาย */
 function load(){
@@ -317,15 +323,15 @@ const curDept = () => state.depts.find(d => d.id === view);
 const findPos = id => { for(const d of state.depts) for(const p of groups(d)) if(p.id === id) return {d, p}; };
 const findTask = id => { for(const d of state.depts) for(const p of groups(d)) for(const t of p.tasks) if(t.id === id) return {d, p, t}; };
 
-/* ---------- โฟลเดอร์พนักงาน: หัวหน้า FN, FN1, FN2 นับต่อกันทั้งฝ่าย ---------- */
+/* ---------- โฟลเดอร์พนักงาน: หัวหน้า FN, FN1, FN2 นับต่อกันในตัวย่อเดียวกัน ---------- */
 const isHead = p => p.name.trim().startsWith('หัวหน้า');
 function folders(d){
   const code = codeName(d), out = new Map();
-  const heads = d.positions.filter(isHead).reduce((n, p) => n + p.count, 0); let h = 0, n = 0;
+  const heads = d.positions.filter(isHead).reduce((n, p) => n + p.count, 0); const run = {}; let h = 0;
   for(const p of d.positions){
-    const names = split(p.people);
+    const names = split(p.people), sc = secCode(d, p);
     out.set(p.id, Array.from({length:p.count}, (_, i) => ({i:String(i + 1), name:names[i] || '',
-      label:isHead(p) ? `หัวหน้า ${code}${heads > 1 ? ++h : ''}` : code + ++n})));
+      label:isHead(p) ? `หัวหน้า ${code}${heads > 1 ? ++h : ''}` : sc + (run[sc] = (run[sc] || 0) + 1)})));
   }
   return out;
 }
@@ -458,6 +464,7 @@ function posHtml(d, p){
     <div class="body">
       <div class="meta">
         <div class="count"><button data-a="cnt" data-id="${p.id}" data-v="-1" data-fk="c-:${p.id}" aria-label="ลดจำนวนคน">−</button><output>${p.count} คน</output><button data-a="cnt" data-id="${p.id}" data-v="1" data-fk="c+:${p.id}" aria-label="เพิ่มจำนวนคน">+</button></div>
+        ${isHead(p) ? '' : `<label class="pcode">ตัวย่อ<input class="field" data-b="pcode" data-id="${p.id}" data-fk="pcode:${p.id}" value="${esc(p.code)}" placeholder="${esc(secCode(d, {...p, code:''}))}" autocomplete="off" autocapitalize="characters"></label>`}
         <input class="field" data-b="people" data-id="${p.id}" data-fk="people:${p.id}" value="${esc(p.people)}" placeholder="ชื่อคน คั่นด้วย , (ไม่ใส่ก็ได้)" aria-label="ชื่อคนในตำแหน่ง" autocomplete="off">
         <p class="fname" data-lab="${p.id}">${esc(labText(d, p))}</p>
       </div>
@@ -754,7 +761,7 @@ document.addEventListener('input', e => {
   let d;
   if(b === 'name' || b === 'informant' || b === 'code'){ d = curDept(); d[b] = x.value; }
   else if(b === 'note'){ const r = findTask(x.dataset.id); r.t.note = x.value; d = r.d; }
-  else{ const r = findPos(x.dataset.id); r.p[b === 'pname' ? 'name' : 'people'] = x.value; d = r.d; }
+  else{ const r = findPos(x.dataset.id); r.p[{pname:'name', pcode:'code', people:'people'}[b]] = x.value; d = r.d; }
   touch(d); drawCab(); if($('bar')) $('bar').innerHTML = barHtml(missing(d));
   document.querySelectorAll('[data-lab]').forEach(e => { e.textContent = labText(d, d.positions.find(p => p.id === e.dataset.lab)); });
   const cen = document.querySelector('[data-cen]'); if(cen) cen.textContent = cenName(d);
